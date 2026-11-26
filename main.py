@@ -3,9 +3,13 @@
 
 Writes one fortune cookie line for a crypto trader who was just
 liquidated to /output/entry.txt. Deterministic, no network access.
+
+Run with --self-test to validate the fortune and verify the written
+file reads back exactly.
 """
 
 import os
+import sys
 
 FORTUNE = "A wealthy stranger will cross your path soon: it is you, before leverage."
 
@@ -34,5 +38,17 @@ def main() -> None:
         f.write(FORTUNE + "\n")
 
 
-if __name__ == "__main__":
+def self_test() -> None:
+    """Write the fortune, then read it back and verify it round-trips."""
     main()
+    with open(OUTPUT_PATH, "r", encoding="utf-8", newline="\n") as f:
+        content = f.read()
+    assert content == FORTUNE + "\n", "entry.txt content mismatch"
+    print(f"self-test ok: {FORTUNE}")
+
+
+if __name__ == "__main__":
+    if "--self-test" in sys.argv[1:]:
+        self_test()
+    else:
+        main()
